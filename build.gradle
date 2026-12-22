@@ -45,6 +45,20 @@ tasks.register('runMultithreadConsumer', JavaExec) {
     mainClass = 'com.knowmadmood.kafka.MultithreadConsumerApp'
 }
 
+tasks.register('runCallbackProducer', JavaExec) {
+    group = 'application'
+    description = 'Envía mensajes usando una clase anónima como Callback'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.knowmadmood.kafka.callbacks.CallbackProducerApp'
+}
+
+tasks.register('runInnerCallbackProducer', JavaExec) {
+    group = 'application'
+    description = 'Envía mensajes usando una clase aparte como Callback'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.knowmadmood.kafka.callbacks.InnerCallbackProducerApp'
+}
+
 tasks.register('runTransactionalProducer', JavaExec) {
     group = 'application'
     description = 'Envía mensajes dentro de una transacción de Kafka'

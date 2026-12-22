@@ -31,6 +31,9 @@ curso-kafka/
 │   ├── ProducerApp.java
 │   ├── ConsumerApp.java
 │   ├── MultithreadConsumerApp.java   # varios hilos, un consumidor por hilo
+│   ├── callbacks/
+│   │   ├── CallbackProducerApp.java        # callback con clase anónima
+│   │   └── InnerCallbackProducerApp.java   # callback en clase aparte
 │   ├── transactional/
 │   │   ├── TransactionalProducerApp.java   # envía en una transacción
 │   │   └── TransactionalConsumerApp.java   # solo lee transacciones confirmadas
@@ -78,6 +81,17 @@ las particiones del topic entre ellos:
 
 Con 3 particiones, a partir del cuarto hilo algunos consumidores se quedan sin partición
 asignada. El número de hilos también se puede fijar con `KAFKA_CONSUMER_THREADS`.
+
+### Callbacks del productor
+
+Dos formas de implementar `Callback`: con una clase anónima (`CallbackProducerApp`) o con
+una clase aparte (`InnerCallbackProducerApp`). El callback se ejecuta en el hilo de I/O,
+así que solo debe registrar el resultado, nunca bloquear.
+
+```powershell
+.\gradlew.bat runCallbackProducer        # clase anónima
+.\gradlew.bat runInnerCallbackProducer   # clase aparte
+```
 
 ### Productor y consumidor transaccionales
 

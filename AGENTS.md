@@ -28,6 +28,9 @@ src/main/java/com/knowmadmood/kafka/
 ├── ProducerApp.java              # envía N mensajes al topic
 ├── ConsumerApp.java              # consume hasta Ctrl+C y hace commitSync
 ├── MultithreadConsumerApp.java   # N hilos, un KafkaConsumer por hilo
+├── callbacks/
+│   ├── CallbackProducerApp.java       # callback con clase anónima
+│   └── InnerCallbackProducerApp.java  # callback en clase aparte
 ├── transactional/
 │   ├── TransactionalProducerApp.java  # transacción con commit/abort
 │   └── TransactionalConsumerApp.java  # lee solo transacciones confirmadas
@@ -46,6 +49,8 @@ Siempre desde la raíz del proyecto, en PowerShell:
 .\gradlew.bat runConsumer                # consumir (Ctrl+C para parar)
 .\gradlew.bat runMultithreadConsumer     # consumir con 3 hilos (Ctrl+C para parar)
 .\gradlew.bat runMultithreadConsumer --args="5"  # con 5 hilos
+.\gradlew.bat runCallbackProducer        # callback con clase anónima
+.\gradlew.bat runInnerCallbackProducer   # callback en clase aparte
 .\gradlew.bat runTransactionalProducer   # envía una transacción
 .\gradlew.bat runTransactionalConsumer   # solo transacciones confirmadas
 .\gradlew.bat clean build installDist    # distribución en build/install/curso-kafka
