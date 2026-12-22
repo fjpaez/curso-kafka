@@ -37,3 +37,24 @@ tasks.register('runConsumer', JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'com.knowmadmood.kafka.ConsumerApp'
 }
+
+tasks.register('runMultithreadConsumer', JavaExec) {
+    group = 'application'
+    description = 'Consume mensajes con varios hilos (un consumidor por hilo)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.knowmadmood.kafka.MultithreadConsumerApp'
+}
+
+tasks.register('runTransactionalProducer', JavaExec) {
+    group = 'application'
+    description = 'Envía mensajes dentro de una transacción de Kafka'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.knowmadmood.kafka.transactional.TransactionalProducerApp'
+}
+
+tasks.register('runTransactionalConsumer', JavaExec) {
+    group = 'application'
+    description = 'Consume solo mensajes de transacciones confirmadas'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.knowmadmood.kafka.transactional.TransactionalConsumerApp'
+}

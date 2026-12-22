@@ -12,6 +12,10 @@ public final class KafkaSettings {
             env("KAFKA_TOPIC", "curso-kafka-topic");
     public static final String GROUP_ID =
             env("KAFKA_GROUP_ID", "curso-kafka-group");
+    public static final int CONSUMER_THREADS =
+            Integer.parseInt(env("KAFKA_CONSUMER_THREADS", "3"));
+    public static final String PRODUCER_TRANSACTIONAL_ID =
+            env("PRODUCER_TRANSACTIONAL_ID", "curso-kafka-transactional-id");
 
     private KafkaSettings() {
     }
