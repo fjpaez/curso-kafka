@@ -1,7 +1,7 @@
 # curso-kafka
 
 Proyecto base en **Java 25 + Gradle** para probar un **producer** y un **consumer** de Kafka
-sin frameworks (solo `kafka-clients`).
+sin frameworks (solo `kafka-clients`). Incluye un consumidor de un solo hilo y otro multihilo.
 
 - groupId: `com.knowmadmood.kafka`
 - artifactId: `curso-kafka`
@@ -30,6 +30,10 @@ curso-kafka/
 ├── src/main/java/com/knowmadmood/kafka/
 │   ├── ProducerApp.java
 │   ├── ConsumerApp.java
+│   ├── MultithreadConsumerApp.java   # varios hilos, un consumidor por hilo
+│   ├── transactional/
+│   │   ├── TransactionalProducerApp.java   # envía en una transacción
+│   │   └── TransactionalConsumerApp.java   # solo lee transacciones confirmadas
 │   └── config/KafkaSettings.java
 └── src/main/resources/simplelogger.properties
 ```
@@ -58,6 +62,37 @@ curso-kafka/
    .\gradlew.bat runProducer --args="hola kafka"
    ```
 
+### Consumer multihilo
+
+`MultithreadConsumerApp` arranca varios hilos y cada uno crea su propio `KafkaConsumer`
+(`KafkaConsumer` no es thread-safe). Todos comparten `group.id`, así que Kafka reparte
+las particiones del topic entre ellos:
+
+```powershell
+# 3 hilos (valor por defecto)
+.\gradlew.bat runMultithreadConsumer
+
+# número de hilos concreto
+.\gradlew.bat runMultithreadConsumer --args="5"
+```
+
+Con 3 particiones, a partir del cuarto hilo algunos consumidores se quedan sin partición
+asignada. El número de hilos también se puede fijar con `KAFKA_CONSUMER_THREADS`.
+
+### Productor y consumidor transaccionales
+
+`TransactionalProducerApp` envía un lote de mensajes dentro de una única transacción
+(commit o abort) y `TransactionalConsumerApp` los lee con `isolation.level=read_committed`,
+de modo que nunca ve mensajes de transacciones abortadas:
+
+```powershell
+.\gradlew.bat runTransactionalProducer    # transacción con 10 mensajes
+.\gradlew.bat runTransactionalConsumer    # solo transacciones confirmadas
+```
+
+El `transactional.id` debe ser único por instancia de productor: dos instancias vivas
+con el mismo id se expulsan entre sí. Se configura con `PRODUCER_TRANSACTIONAL_ID`.
+
 El consumer usa el grupo `curso-kafka-group` y `auto.offset.reset=earliest`, así que
 la primera vez lee todo el topic. Si quieres volver a leer desde el principio:
 
@@ -75,6 +110,8 @@ Valores por defecto en `KafkaSettings`, todos sobrescribibles por variable de en
 | `KAFKA_BOOTSTRAP_SERVERS`  | `localhost:9092`     |
 | `KAFKA_TOPIC`             | `curso-kafka-topic`  |
 | `KAFKA_GROUP_ID`          | `curso-kafka-group`  |
+| `KAFKA_CONSUMER_THREADS`  | `3`                  |
+| `PRODUCER_TRANSACTIONAL_ID` | `curso-kafka-transactional-id` |
 
 Ejemplo:
 

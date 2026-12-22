@@ -25,9 +25,13 @@ Proyecto base de curso para probar **producer** y **consumer** de Kafka con
 
 ```
 src/main/java/com/knowmadmood/kafka/
-├── ProducerApp.java          # envía N mensajes al topic
-├── ConsumerApp.java          # consume hasta Ctrl+C y hace commitSync
-└── config/KafkaSettings.java # configuración vía variables de entorno
+├── ProducerApp.java              # envía N mensajes al topic
+├── ConsumerApp.java              # consume hasta Ctrl+C y hace commitSync
+├── MultithreadConsumerApp.java   # N hilos, un KafkaConsumer por hilo
+├── transactional/
+│   ├── TransactionalProducerApp.java  # transacción con commit/abort
+│   └── TransactionalConsumerApp.java  # lee solo transacciones confirmadas
+└── config/KafkaSettings.java     # configuración vía variables de entorno
 src/main/resources/simplelogger.properties
 ```
 
@@ -40,6 +44,10 @@ Siempre desde la raíz del proyecto, en PowerShell:
 .\gradlew.bat runProducer                # 10 mensajes de prueba
 .\gradlew.bat runProducer --args="hola"  # mensaje concreto
 .\gradlew.bat runConsumer                # consumir (Ctrl+C para parar)
+.\gradlew.bat runMultithreadConsumer     # consumir con 3 hilos (Ctrl+C para parar)
+.\gradlew.bat runMultithreadConsumer --args="5"  # con 5 hilos
+.\gradlew.bat runTransactionalProducer   # envía una transacción
+.\gradlew.bat runTransactionalConsumer   # solo transacciones confirmadas
 .\gradlew.bat clean build installDist    # distribución en build/install/curso-kafka
 ```
 
@@ -57,7 +65,9 @@ No hay tests todavía: `gradle test` no ejecuta nada.
   volver a declarar `repositories { mavenCentral() }` en `build.gradle`.
 - `KafkaSettings` lee variables de entorno:
   `KAFKA_BOOTSTRAP_SERVERS` (por defecto `localhost:9092`),
-  `KAFKA_TOPIC` (`curso-kafka-topic`) y `KAFKA_GROUP_ID` (`curso-kafka-group`).
+  `KAFKA_TOPIC` (`curso-kafka-topic`), `KAFKA_GROUP_ID` (`curso-kafka-group`) y
+  `KAFKA_CONSUMER_THREADS` (`3`, hilos del consumidor multihilo) y
+  `PRODUCER_TRANSACTIONAL_ID` (`curso-kafka-transactional-id`).
 
 ## Convenciones
 
