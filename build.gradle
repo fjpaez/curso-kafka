@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.knowmadmood.kafka'
+version = '1.0.0'
+
+// Los repositorios se declaran en settings.gradle (dependencyResolutionManagement).
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+dependencies {
+    implementation 'org.apache.kafka:kafka-clients:4.4.0'
+    implementation 'org.slf4j:slf4j-api:2.0.20'
+    runtimeOnly 'org.slf4j:slf4j-simple:2.0.20'
+}
+
+application {
+    mainClass = 'com.knowmadmood.kafka.ProducerApp'
+}
+
+tasks.register('runProducer', JavaExec) {
+    group = 'application'
+    description = 'Envía mensajes de prueba al topic de Kafka'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.knowmadmood.kafka.ProducerApp'
+}
+
+tasks.register('runConsumer', JavaExec) {
+    group = 'application'
+    description = 'Consume mensajes del topic de Kafka'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.knowmadmood.kafka.ConsumerApp'
+}

@@ -1,0 +1,18 @@
+plugins {
+    // Permite que Gradle descargue automáticamente el JDK 25 si no está instalado.
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+dependencyResolutionManagement {
+    // Este proyecto resuelve dependencias directamente desde Maven Central.
+    // PREFER_SETTINGS ignora los repositorios de proyecto que añade el init script
+    // global (por ejemplo el mirror corporativo nxs.mutua.es, que solo está
+    // disponible en la red de la empresa). Si prefieres usar el mirror, elimina
+    // este bloque y el de repositories de build.gradle.
+    repositoriesMode = RepositoriesMode.PREFER_SETTINGS
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'curso-kafka'
