@@ -1,6 +1,10 @@
 package com.knowmadmood.kafka;
 
-import com.knowmadmood.kafka.config.KafkaSettings;
+import java.time.Duration;
+import java.util.List;
+import java.util.Properties;
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -11,10 +15,7 @@ import org.apache.kafka.common.serialization.StringDeserializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.time.Duration;
-import java.util.List;
-import java.util.Properties;
-import java.util.concurrent.atomic.AtomicBoolean;
+import com.knowmadmood.kafka.config.KafkaSettings;
 
 /**
  * Consumidor de ejemplo. Se detiene con Ctrl+C.
@@ -30,7 +31,8 @@ public final class ConsumerApp {
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
-        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
+        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, true);
+        props.put(ConsumerConfig.AUTO_COMMIT_INTERVAL_MS_CONFIG, 1000);
 
         AtomicBoolean running = new AtomicBoolean(true);
         Consumer<String, String> consumer = new KafkaConsumer<>(props);
@@ -46,7 +48,7 @@ public final class ConsumerApp {
                     KafkaSettings.TOPIC, KafkaSettings.GROUP_ID, KafkaSettings.BOOTSTRAP_SERVERS);
 
             while (running.get()) {
-                ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(500));
+                ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(1000));
                 for (ConsumerRecord<String, String> record : records) {
                     log.info("Recibido key={} value={} partition={} offset={}",
                             record.key(), record.value(), record.partition(), record.offset());

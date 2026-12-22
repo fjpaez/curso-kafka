@@ -1,6 +1,7 @@
 package com.knowmadmood.kafka;
 
-import com.knowmadmood.kafka.config.KafkaSettings;
+import java.util.Properties;
+
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.Producer;
 import org.apache.kafka.clients.producer.ProducerConfig;
@@ -9,7 +10,7 @@ import org.apache.kafka.common.serialization.StringSerializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Properties;
+import com.knowmadmood.kafka.config.KafkaSettings;
 
 /**
  * Productor de ejemplo.
@@ -48,6 +49,7 @@ public final class ProducerApp {
                                 metadata.topic(), metadata.partition(), metadata.offset());
                     }
                 });
+                //.get(); (sincrono) para esperar a que se complete el envío antes de continuar
             }
             producer.flush();
         }
