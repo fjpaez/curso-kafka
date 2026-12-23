@@ -69,10 +69,9 @@ No hay tests todavía: `gradle test` no ejecuta nada.
   JDK 25 local (`C:/Program Files/Amazon Corretto/jdk25.0.5_1`). Si esa ruta no
   existe, el plugin de Foojay en `settings.gradle` descarga el JDK automáticamente.
 - `settings.gradle` usa `dependencyResolutionManagement` con
-  `RepositoriesMode.PREFER_SETTINGS` y `mavenCentral()`. Es deliberado: el
-  `init.gradle` global de Gradle apunta al mirror corporativo `nxs.mutua.es`,
-  inaccesible fuera de la red de la empresa. Si se elimina ese bloque hay que
-  volver a declarar `repositories { mavenCentral() }` en `build.gradle`.
+  `RepositoriesMode.PREFER_SETTINGS` y `mavenCentral()`: los repositorios se
+  declaran en un solo sitio y mandan sobre los que añada un `init.gradle` global.
+  `build.gradle` no declara repositorios.
 - `KafkaSettings` lee variables de entorno:
   `KAFKA_BOOTSTRAP_SERVERS` (por defecto `localhost:9092`),
   `KAFKA_TOPIC` (`curso-kafka-topic`), `KAFKA_GROUP_ID` (`curso-kafka-group`) y

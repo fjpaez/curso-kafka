@@ -214,7 +214,7 @@ docker exec kafka kafka-console-consumer --bootstrap-server localhost:9092 `
 
 ## Nota sobre repositorios
 
-`settings.gradle` fuerza la resolución directa contra **Maven Central** porque el
-`init.gradle` global de Gradle apunta al mirror corporativo `nxs.mutua.es`, que solo
-es accesible desde la red de la empresa. Si estás en esa red y quieres usar el mirror,
-elimina el bloque `dependencyResolutionManagement` de `settings.gradle`.
+Las dependencias se resuelven contra **Maven Central**. `settings.gradle` declara los
+repositorios de forma centralizada con `dependencyResolutionManagement` y
+`RepositoriesMode.PREFER_SETTINGS`, así que mandan sobre los que pueda añadir un
+`init.gradle` global de Gradle. `build.gradle` no declara repositorios.
