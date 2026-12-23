@@ -31,7 +31,7 @@ public final class ConsumerApp {
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
-        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, true);
+        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "false");
         props.put(ConsumerConfig.AUTO_COMMIT_INTERVAL_MS_CONFIG, 1000);
 
         AtomicBoolean running = new AtomicBoolean(true);
@@ -52,6 +52,7 @@ public final class ConsumerApp {
                 for (ConsumerRecord<String, String> record : records) {
                     log.info("Recibido key={} value={} partition={} offset={}",
                             record.key(), record.value(), record.partition(), record.offset());
+                    consumer.commitSync(); // confirmo el offset de cada mensaje recibido
                 }
                 if (!records.isEmpty()) {
                     consumer.commitSync();

@@ -35,7 +35,7 @@ public final class ProducerApp {
 
         try (Producer<String, String> producer = new KafkaProducer<>(props)) {
             for (int i = 0; i < total; i++) {
-                String key = "key-" + i;
+                String key = "mykey-";
                 String value = args.length > 0 ? args[i] : "mensaje-" + i;
 
                 ProducerRecord<String, String> record =
