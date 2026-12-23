@@ -29,7 +29,9 @@ curso-kafka/
 ├── docker-compose.yml       # Kafka opcional (KRaft, un solo nodo)
 ├── src/main/java/com/knowmadmood/kafka/
 │   ├── ProducerApp.java
+│   ├── OrderedProducerApp.java      # productor con clave (orden por partición)
 │   ├── ConsumerApp.java
+│   ├── AssignSeekConsumerApp.java   # assign + seek a una partición/offset
 │   ├── MultithreadConsumerApp.java   # varios hilos, un consumidor por hilo
 │   ├── callbacks/
 │   │   ├── CallbackProducerApp.java        # callback con clase anónima
@@ -65,6 +67,50 @@ curso-kafka/
    .\gradlew.bat runProducer --args="hola kafka"
    ```
 
+### Productor básico
+
+`ProducerApp` envía N mensajes al topic con una clave fija (`mykey-`). Como Kafka
+calcula la partición a partir de la clave, todos los mensajes acaban en la misma
+partición y se consumen en el orden en que se enviaron. Usa `acks=all` e
+idempotencia, y los envíos son asíncronos: el callback registra `topic`, `partition`
+y `offset`, y `flush()` al final espera a que se completen todos.
+
+```powershell
+.\gradlew.bat runProducer                   # mensaje-0 .. mensaje-9
+.\gradlew.bat runProducer --args="uno dos"  # un mensaje por argumento
+```
+
+### Consumidor (subscribe + commit manual)
+
+`ConsumerApp` se suscribe con `subscribe(...)` al topic, así que forma parte del
+consumer group y Kafka le reparte particiones. Tiene `enable.auto.commit=false` y
+confirma offsets con `commitSync()`: una vez por cada mensaje procesado y otra vez al
+final de cada lote (la segunda es redundante, pero inofensiva). Se detiene con
+`Ctrl+C`: el shutdown hook hace `wakeup()` y el bucle termina, cerrando el consumidor
+en el `finally`.
+
+```powershell
+.\gradlew.bat runConsumer
+```
+
+### Consumidor con assign + seek
+
+`AssignSeekConsumerApp` no se suscribe: se queda con la partición 2 del topic
+(`assign(...)`) y lee desde el offset 88 (`seek(...)`). Al usar `assign` no hay
+rebalanceo ni reparto de particiones entre consumidores del grupo; el `group.id`
+solo sirve para guardar los offsets del grupo.
+
+```powershell
+.\gradlew.bat runAssignSeekConsumer
+```
+
+Necesita que el topic tenga al menos 3 particiones y mensajes en la partición 2; si
+no hay mensajes nuevos tras ese offset, se queda esperando en `poll`. La partición y
+el offset están fijados en el código (`consumer.assign(...)` y `consumer.seek(...)`),
+así que hay que ajustarlos ahí para leer otra cosa. Este consumidor tiene
+`enable.auto.commit=true` y además hace `commitSync()` al final de cada lote, de modo
+que el commit manual es redundante.
+
 ### Consumer multihilo
 
 `MultithreadConsumerApp` arranca varios hilos y cada uno crea su propio `KafkaConsumer`
@@ -81,6 +127,27 @@ las particiones del topic entre ellos:
 
 Con 3 particiones, a partir del cuarto hilo algunos consumidores se quedan sin partición
 asignada. El número de hilos también se puede fijar con `KAFKA_CONSUMER_THREADS`.
+
+### Productor con clave (orden por partición)
+
+`OrderedProducerApp` envía cada mensaje con una clave que alterna entre `key-2.1` y
+`key-3.1`. Kafka elige la partición a partir de la clave, de modo que todos los
+mensajes de una misma clave caen en la misma partición y se consumen en el orden en
+que se enviaron. El orden está garantizado **por partición (y por clave)**, no de
+forma global entre particiones.
+
+```powershell
+# 10 mensajes de prueba
+.\gradlew.bat runOrderedProducer
+
+# un mensaje por argumento
+.\gradlew.bat runOrderedProducer --args="uno dos tres"
+```
+
+El productor usa `acks=all` e idempotencia activada, y los envíos son asíncronos: el
+callback registra `topic`, `partition` y `offset` de cada mensaje, y `flush()` al final
+espera a que se completen todos. Para enviar de forma síncrona habría que llamar a
+`.get()` sobre el resultado de `send(...)` (está comentado en el código).
 
 ### Callbacks del productor
 

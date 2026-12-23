@@ -26,7 +26,9 @@ Proyecto base de curso para probar **producer** y **consumer** de Kafka con
 ```
 src/main/java/com/knowmadmood/kafka/
 ├── ProducerApp.java              # envía N mensajes al topic
+├── OrderedProducerApp.java       # envía con clave alterna (orden por partición)
 ├── ConsumerApp.java              # consume hasta Ctrl+C y hace commitSync
+├── AssignSeekConsumerApp.java    # assign + seek a partición/offset fijos
 ├── MultithreadConsumerApp.java   # N hilos, un KafkaConsumer por hilo
 ├── callbacks/
 │   ├── CallbackProducerApp.java       # callback con clase anónima
@@ -46,7 +48,10 @@ Siempre desde la raíz del proyecto, en PowerShell:
 .\gradlew.bat build                      # compilar
 .\gradlew.bat runProducer                # 10 mensajes de prueba
 .\gradlew.bat runProducer --args="hola"  # mensaje concreto
+.\gradlew.bat runOrderedProducer         # 10 mensajes con clave alterna
+.\gradlew.bat runOrderedProducer --args="uno dos tres"  # un mensaje por argumento
 .\gradlew.bat runConsumer                # consumir (Ctrl+C para parar)
+.\gradlew.bat runAssignSeekConsumer      # consumir partición 2 desde offset 88 (Ctrl+C para parar)
 .\gradlew.bat runMultithreadConsumer     # consumir con 3 hilos (Ctrl+C para parar)
 .\gradlew.bat runMultithreadConsumer --args="5"  # con 5 hilos
 .\gradlew.bat runCallbackProducer        # callback con clase anónima
@@ -94,6 +99,9 @@ No hay tests todavía: `gradle test` no ejecuta nada.
 - En Windows, `java.exe` escribe el aviso `JAVA_TOOL_OPTIONS` por stderr;
   PowerShell puede mostrar "Exit code: 1" aunque el comando haya funcionado.
   Comprobar siempre la salida real.
+- `AssignSeekConsumerApp` usa `assign(...)` + `seek(...)` con la partición 2 y el
+  offset 88 fijados en el código: no participa del reparto de particiones del grupo
+  (no hay rebalanceo) y, si no hay mensajes tras ese offset, se queda esperando.
 - El consumer-group `curso-kafka-group` guarda offsets. Para releer desde el
   principio:
   ```powershell
