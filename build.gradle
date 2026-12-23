@@ -31,11 +31,25 @@ tasks.register('runProducer', JavaExec) {
     mainClass = 'com.knowmadmood.kafka.ProducerApp'
 }
 
+tasks.register('runOrderedProducer', JavaExec) {
+    group = 'application'
+    description = 'Envía mensajes con clave para ver el reparto por partición y el orden por clave'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.knowmadmood.kafka.OrderedProducerApp'
+}
+
 tasks.register('runConsumer', JavaExec) {
     group = 'application'
     description = 'Consume mensajes del topic de Kafka'
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'com.knowmadmood.kafka.ConsumerApp'
+}
+
+tasks.register('runAssignSeekConsumer', JavaExec) {
+    group = 'application'
+    description = 'Consume desde una partición y un offset concretos (assign + seek)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.knowmadmood.kafka.AssignSeekConsumerApp'
 }
 
 tasks.register('runMultithreadConsumer', JavaExec) {
